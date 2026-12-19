@@ -3,7 +3,7 @@
 <head><meta name="theme-color" content="#14171c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kendali Keuangan">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://cdnjs.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<script>/* kk-web 2026.12.19-2 */window.KK_VER='2026.12.19-2';
+<script>/* kk-web 2026.12.19-3 */window.KK_VER='2026.12.19-3';
 /* Kendali Keuangan versi web: pengganti fitur Claude (penyimpanan di perangkat, Gemini, mikrofon) */
 (()=>{
 const KEY='kk-gemini-key',MK='kk-gemini-model',LK='kendali-keuangan-v1',API='https://generativelanguage.googleapis.com/v1beta';
@@ -817,7 +817,26 @@ function catIco(id){let c=C(id),i=0;while(c&&i++<6){if(c.icon)return c.icon;cons
 const NW={nol:0,satu:1,se:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9,sepuluh:10,sebelas:11,seratus:100};
 const NSC={ribu:1e3,rebu:1e3,rb:1e3,k:1e3,juta:1e6,jt:1e6,miliar:1e9,milyar:1e9,m:1e9};
 const NSL={gopek:500,seceng:1000,noceng:2000,goceng:5000,ceban:10000,goban:50000,cepek:100000,gocap:50000};
-function wordsToNum(src){const tk=String(src).split(/(\s+)/);const out=[];let run=[];
+/* ---------- slang angka (Hokkien/Betawi, Jawa, Banjar) ---------- */
+const HKP={ce:1,se:1,no:2,ji:2,sa:3,sam:3,si:4,sie:4,go:5,lak:6,cet:7,cit:7,pe:8,kau:9,cau:9},HKU={pek:100,pe:100,ceng:1000,ban:10000,tiau:1e6};
+const HKX=new Set(['saban','lakban','pepek','pepe','sepe','sipe','sape','nope','sece']);
+function hkNum(w){if(HKX.has(w))return null;if(w==='jigo')return 25;if(w==='gocap')return 50;const m=w.match(/^(jigo|gocap|ce|se|no|ji|sam|sa|sie|si|go|lak|cet|cit|kau|cau|pe)(pek|pe|ceng|ban|tiau)(ceng|ban)?$/);if(!m)return null;
+ if(m[1]==='sa'&&m[2]==='ban')return null;if(m[1]==='sam'&&m[2]!=='ban'&&m[2]!=='ceng')return null;const p=m[1]==='jigo'?25:m[1]==='gocap'?50:HKP[m[1]];let v=p*HKU[m[2]];if(m[3])v*=m[3]==='ceng'?1000:10000;return v}
+const NJW={siji:'satu',asa:'satu',loro:'dua',rong:'dua',telu:'tiga',talu:'tiga',telung:'tiga',papat:'empat',ampat:'empat',patang:'empat',limo:'lima',limang:'lima',enem:'enam',anam:'enam',nem:'enam',pitu:'tujuh',pitung:'tujuh',wolu:'delapan',walu:'delapan',wolung:'delapan',songo:'sembilan',sanga:'sembilan',sangang:'sembilan',sapuluh:'sepuluh',sewelas:'sebelas',sabalas:'sebelas',rolas:'dua belas',selawe:'dua puluh lima',seket:'lima puluh',sewidak:'enam puluh',satus:'seratus',saratus:'seratus',sewu:'seribu',saribu:'seribu',sajuta:'sejuta',ewu:'ribu',ebu:'ribu',rebu:'ribu',atus:'ratus',jeti:'juta',jete:'juta'};
+const NJWSELF=new Set(['sapuluh','sewelas','sabalas','rolas','selawe','seket','sewidak','satus','saratus','sewu','saribu','sajuta','ewu','ebu','rebu','atus','jeti','jete']);
+const NSCW=new Set(['puluh','belas','ratus','ribu','juta','miliar','milyar','rb','jt','k','ceng']);
+const SMALLW=/^(parkir|parkiran|toilet|wc|permen|receh|recehan|kembalian|plastik|kantong|kantung|kresek|kerupuk|krupuk|pengamen|ngamen|koin)$/;
+function normSlang(src){src=String(src).replace(/\b(se|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan)(belas|puluh|ratus)(?=\b|ribu|juta)/gi,(m,a,b)=>a==='se'?m:a+' '+b).replace(/\b(puluh|belas|ratus)(ribu|juta)\b/gi,'$1 $2');const tk=String(src).split(/(\s+)/),W=tk.map(t=>t.toLowerCase().replace(/[.,!?;:]+$/,'')),idx=[];W.forEach((w,i)=>{if(!/^\s*$/.test(tk[i]))idx.push(i)});
+ const nx=k=>{const j=idx[k+1];return j==null?'':(NJW[W[j]]||W[j])};
+ idx.forEach((i,k)=>{const w=W[i];if(!w)return;const tail=(tk[i].match(/[.,!?;:]+$/)||[''])[0];
+  if(w in NJW){if(NJWSELF.has(w)||NSCW.has(nx(k).split(' ')[0])){tk[i]=NJW[w]+tail;W[i]=NJW[w]}return}
+  const v=hkNum(w);if(v==null)return;let out=v;const n=nx(k),j=idx[k+1];
+  if(v<1000){if(/^(ribu|rb|k|ceng)$/.test(n)){out=v*1000;tk[j]='';W[j]=''}else if(n==='perak'){out=v}
+   else{let small=false;for(let q=Math.max(0,k-5);q<=Math.min(idx.length-1,k+5);q++)if(SMALLW.test(W[idx[q]]))small=true;out=small?v:v*1000}}
+  else if(/^(ribu|rb|k)$/.test(n)&&v<1e6){out=v*1000;tk[j]='';W[j]=''}
+  tk[i]=String(out)+tail});
+ return tk.join('').replace(/\s{2,}/g,' ')}
+function wordsToNum(src){src=normSlang(src);const tk=String(src).split(/(\s+)/);const out=[];let run=[];
  const isN=w=>{const x=w.toLowerCase().replace(/[.,!?;:]+$/,'');return x in NW||x in NSL||x==='belas'||x==='puluh'||x==='ratus'||x==='seribu'||x==='sejuta'||x==='setengah'||(x in NSC&&!['k','m','rb','jt'].includes(x))||/^\d+([.,]\d+)*$/.test(x)};
  const flush=()=>{if(!run.length)return;const ws=run.map(w=>w.toLowerCase().replace(/[.,!?;:]+$/,''));const tail=(run[run.length-1].match(/[.,!?;:]+$/)||[''])[0];
   const hasWord=ws.some(w=>!/^\d/.test(w));const hasNum=ws.some(w=>w in NW||w in NSL||/^\d/.test(w)||w==='seribu'||w==='sejuta'||w==='setengah');
@@ -1476,7 +1495,7 @@ function holdForm(h,isNew){openM(`${mHead(isNew?'Aset investasi baru':'Ubah aset
 
 /* ---------- quick capture ---------- */
 const STOP=new Set(['bank','ewall','ewallet','dan','lain','lainnya','buat','untuk','yang','the','orang','bulanan','daily','pribadi','general','termasuk','others','other']);
-const SYN={tip:'tip',sukarela:'sukarela',bensin:'bensin',pertalite:'bensin',pertamax:'bensin',parkir:'parkir',gojek:'ojol',grab:'ojol',ojol:'ojol',ojek:'ojol',taksi:'ojol',kopi:'kopi',listrik:'listrik',token:'listrik',pdam:'air',pulsa:'pulsa',kuota:'kuota',paket:'kuota',netflix:'langganan hiburan',spotify:'langganan hiburan',youtube:'langganan hiburan',claude:'langganan claude',gaji:'gaji bulanan',bonus:'bonus',thr:'thr',lembur:'lembur',cukur:'cukur',potong:'cukur',oli:'servis',servis:'servis',service:'servis',cuci:'servis',kolekte:'kolekte',persembahan:'persembahan',kos:'sewa',kontrakan:'sewa',sewa:'sewa',obat:'kesehatan',dokter:'kesehatan',sabun:'sabun',sampo:'sabun',odol:'sabun',baju:'baju',celana:'baju',sepatu:'sepatu',jajan:'jajan',snack:'snack',makan:'makan utama',sarapan:'makan utama',traktir:'traktiran',admin:'admin',bunga:'bunga',denda:'denda',mamake:'orang tua',mama:'orang tua',bapak:'orang tua',skincare:'skincare',parfum:'parfum',game:'game',pijat:'pijat',pijet:'pijat',bpjs:'bpjs',refund:'refund',cashback:'cashback',reimburse:'reimburse',kado:'kado',kondangan:'kondangan',kas:'kas kantor',asak:'asak',dapur:'belanja dapur',sayur:'belanja dapur',buku:'buku',kursus:'kursus'};
+const SYN={mangan:'makan utama',madang:'makan utama',nasi:'makan utama',bakso:'makan',soto:'makan',mie:'makan',wadai:'snack',kue:'snack',pentol:'snack',cilok:'snack',gorengan:'snack',ngopi:'kopi',spbu:'bensin',solar:'bensin',pertashop:'bensin',beras:'belanja dapur',galon:'belanja dapur',pasar:'belanja dapur',iwak:'belanja dapur',tip:'tip',sukarela:'sukarela',bensin:'bensin',pertalite:'bensin',pertamax:'bensin',parkir:'parkir',gojek:'ojol',grab:'ojol',ojol:'ojol',ojek:'ojol',taksi:'ojol',kopi:'kopi',listrik:'listrik',token:'listrik',pdam:'air',pulsa:'pulsa',kuota:'kuota',paket:'kuota',netflix:'langganan hiburan',spotify:'langganan hiburan',youtube:'langganan hiburan',claude:'langganan claude',gaji:'gaji bulanan',bonus:'bonus',thr:'thr',lembur:'lembur',cukur:'cukur',potong:'cukur',oli:'servis',servis:'servis',service:'servis',cuci:'servis',kolekte:'kolekte',persembahan:'persembahan',kos:'sewa',kontrakan:'sewa',sewa:'sewa',obat:'kesehatan',dokter:'kesehatan',sabun:'sabun',sampo:'sabun',odol:'sabun',baju:'baju',celana:'baju',sepatu:'sepatu',jajan:'jajan',snack:'snack',makan:'makan utama',sarapan:'makan utama',traktir:'traktiran',admin:'admin',bunga:'bunga',denda:'denda',mamake:'orang tua',mama:'orang tua',bapak:'orang tua',skincare:'skincare',parfum:'parfum',game:'game',pijat:'pijat',pijet:'pijat',bpjs:'bpjs',refund:'refund',cashback:'cashback',reimburse:'reimburse',kado:'kado',kondangan:'kondangan',kas:'kas kantor',asak:'asak',dapur:'belanja dapur',sayur:'belanja dapur',buku:'buku',kursus:'kursus'};
 const toks=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=3&&!STOP.has(w));
 function pAmt(s){const re=/(\d+(?:[.,]\d+)*)\s*(ribu|rebu|rb|k|juta|jt)?(?![a-z])/gi;let m,best=null;while((m=re.exec(s))){let n=m[1];const u=(m[2]||'').toLowerCase();
   let v=/^\d{1,3}(,\d{3})+$/.test(n)?+n.replace(/,/g,''):num(n);
@@ -1490,7 +1509,7 @@ function parseSeg(seg){const a=pAmt(seg);if(!a)return null;const low=seg.toLower
  const ac=findAccs(seg);const trw=/\b(transfer|tf|pindah|pindahin|topup|top up|isi saldo|setor|nabung|arisan|investasi|pinjemin|minjemin|pinjamkan|dipinjam|tarik|bayar tagihan|lunasin|cicil)\b/.test(low)||/\bbayar\s+(tagihan|paylater|spaylater|utang|hutang|cicilan|gopay\s?later|spinjam)\b/.test(low);
  const defA=S.settings.defaultAccount&&S.accounts[S.settings.defaultAccount]?S.accounts[S.settings.defaultAccount]:A()[0];
  if(trw&&ac.length>=2)type='transfer';else if(trw&&ac.length===1&&DEST.includes(ac[0].a.type)&&defA&&defA.id!==ac[0].a.id){type='transfer';ac.unshift({a:defA,pos:-1,ke:false})}
- let date=today();if(/\bkemarin\b/.test(low))date=addD(today(),-1);if(/\b(kemarin lusa|2 hari lalu)\b/.test(low))date=addD(today(),-2);
+ let date=today();if(/\b(kemarin|kemaren|kmrn|kmarin|kemarén|wingi|samalam|semalam)\b/.test(low))date=addD(today(),-1);if(/\b(kemarin lusa|kemaren lusa|lusa kemarin|2 hari lalu|dua hari lalu)\b/.test(low))date=addD(today(),-2);
  const labs=Object.values(S.labels).filter(l=>!l.archived&&low.includes(String(l.name).toLowerCase())).map(l=>l.id);
  const d={type,amount:a.v,date,note:(seg.slice(0,a.i)+seg.slice(a.i+a.l)).replace(/\s+/g,' ').replace(/\s+([,.])/g,'$1').trim()||seg.trim(),labelIds:labs,source:dict&&listening?'voice':'app'};const def=S.settings.defaultAccount&&S.accounts[S.settings.defaultAccount]?S.settings.defaultAccount:A()[0]?.id;
  if(type==='transfer'){const to=ac.find(x=>x.ke)||ac.find(x=>DEST.includes(x.a.type)&&!/\btarik\b/.test(low))||ac[1];const fr=ac.find(x=>x!==to)||ac[0];d.accountId=fr.a.id;d.toAccountId=to.a.id}
@@ -1501,7 +1520,7 @@ async function parseAI(){if(!sam)return;const t=qText.trim();if(!t){toast('Ketik
  const acc=A().map(a=>({id:a.id,name:a.name,type:a.type}));const cats=Object.values(S.categories).filter(c=>!c.archived).map(c=>({id:c.id,name:c.name,kind:c.kind||'expense',parent:c.parentId?C(c.parentId)?.name:undefined}));const labs=Object.values(S.labels).filter(l=>!l.archived).map(l=>({id:l.id,name:l.name}));
  const prompt=`Kamu membantu mencatat transaksi keuangan pribadi (rupiah). Hari ini ${today()}. Ubah teks pengguna menjadi daftar transaksi.
 Balas HANYA array JSON, tiap item: {"type":"expense|income|transfer","amount":angka rupiah bulat,"accountId":id dompet,"toAccountId":id (khusus transfer),"categoryId":id kategori yang paling cocok (kind sesuai type) atau "","labelIds":[id label yang disebut],"date":"YYYY-MM-DD","note":"catatan singkat maks 8 kata, hanya isi transaksinya (mis. 'Makan siang di KFC'), tanpa komentar, alasan, atau catatan untuk pengguna","payee":"nama toko/orang jika disebut"}. Jika ragu soal kategori/dompet, tetap pilih yang paling mungkin; pengguna akan memeriksa draft sebelum disimpan.
-"rb/ribu/k"=ribu, "jt/juta"=juta. Jika dompet tidak disebut pakai "${S.settings.defaultAccount||acc[0]?.id||''}". "kemarin"=tanggal kemarin.
+"rb/ribu/rebu/k/ewu"=ribu, "jt/juta/jeti"=juta. Slang angka: seceng=1rb, noceng=2rb, goceng=5rb, ceban=10rb, noban=20rb, goban=50rb, cepek/cepeceng=100rb, gopek ceng=500rb, cetiau=1jt; "gopek/gope/cepek/gocap" tanpa "ribu" = 500/100/50 rupiah untuk parkir, toilet, receh, tapi 500rb/100rb/50rb untuk barang/jasa biasa. Bahasa Jawa/Banjar: sewu=seribu, satus=seratus, seket=lima puluh, selawe=dua puluh lima, saribu=seribu, talu=tiga, manukar/tuku=beli, wingi/samalam=kemarin. Jika dompet tidak disebut pakai "${S.settings.defaultAccount||acc[0]?.id||''}". "kemarin"=tanggal kemarin.
 Dompet: ${JSON.stringify(acc)}
 Setoran ke tabungan/investasi/arisan, meminjamkan uang ke orang, dan bayar tagihan paylater = transfer ke dompet terkait (bukan pengeluaran). Tip ojol/driver, uang sukarela = kategori "Tip & uang sukarela". Label Wajib/Butuh/Ingin hanya dipakai jika pengguna menyebutnya.
 Kategori: ${JSON.stringify(cats)}
