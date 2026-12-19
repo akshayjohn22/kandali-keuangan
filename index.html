@@ -3,7 +3,7 @@
 <head><meta name="theme-color" content="#14171c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kendali Keuangan">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com https://cdnjs.cloudflare.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<script>/* kk-web 2026.12.19-1 */
+<script>/* kk-web 2026.12.19-2 */window.KK_VER='2026.12.19-2';
 /* Kendali Keuangan versi web: pengganti fitur Claude (penyimpanan di perangkat, Gemini, mikrofon) */
 (()=>{
 const KEY='kk-gemini-key',MK='kk-gemini-model',LK='kendali-keuangan-v1',API='https://generativelanguage.googleapis.com/v1beta';
@@ -33,6 +33,12 @@ if(!ls.get(LK)){const P=[
  P.forEach(([pl,kind,name,icon,subs],i)=>{const pid=id(),color=COL[i%COL.length];cats[pid]={id:pid,name,kind,pl,icon,color,parentId:null,archived:false};subs.forEach(s=>{const sid=id();cats[sid]={id:sid,name:s,kind,pl:null,color,parentId:pid,archived:false}})});
  ls.set(LK,JSON.stringify({accounts:{},categories:cats,labels:{},records:{},budgets:{},holdings:{},invsnap:{},settings:{monthStartDay:1,defaultAccount:'',target:100000000,targetMargin:.6,retRate:.06,alloc:[]}}));
 }
+/* template dompet (kosong, saldo 0). Ditambahkan sekali kalau pengguna belum punya dompet. */
+{const TPL=2;if((+ls.get('kk-tpl')||0)<TPL){try{const o=JSON.parse(ls.get(LK)||'{}');o.accounts=o.accounts||{};o.settings=o.settings||{};
+ if(!Object.keys(o.accounts).length){const W=[['cash','Tunai','#2e7d32'],['bank','Bank BCA','#039be5'],['bank','Bank Blu','#26c6da'],['bank','Bank Jago','#ffa000'],['bank','SeaBank','#ff6f00'],['ewallet','GoPay','#00aa13'],['ewallet','OVO','#6a1b9a'],['ewallet','DANA','#1565c0'],['ewallet','ShopeePay','#ee4d2d'],['credit','SPayLater','#ffb300'],['credit','GoPay Later','#039be5'],['saving','Tabungan & dana darurat','#43a047'],['saving','Arisan','#d81b60'],['piutang','Piutang (dipinjam orang)','#00897b'],['utang','Utang pribadi','#e53935'],['investment','Bibit','#2e7d32'],['investment','Stockbit','#212121']];
+  const t=Date.now();W.forEach(([type,name,color],i)=>{const id='w'+(i+1)+Math.random().toString(36).slice(2,7);o.accounts[id]={id,name,type,color,initial:0,creditLimit:0,archived:false,excludeFromStats:false,order:i+1,createdAt:t,updatedAt:t}});
+  if(!o.settings.defaultAccount)o.settings.defaultAccount=Object.values(o.accounts)[0].id;ls.set(LK,JSON.stringify(o))}
+ ls.set('kk-tpl',String(TPL))}catch(e){}}}
 /* Gemini */
 async function models(k){const r=await fetch(API+'/models?pageSize=200',{headers:{'x-goog-api-key':k}});if(!r.ok)throw err(r.status,await r.text());const j=await r.json();
  const L=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>String(m.name).replace(/^models\//,'')).filter(n=>/flash/.test(n)&&!/image|tts|audio|live|thinking|exp|embed|vision|banana|native/.test(n));
@@ -60,7 +66,7 @@ function dictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecog
 window.claude={use:n=>Promise.resolve(n==='sample'?(ls.get(KEY)?gen:null):n==='dictation'?dictation():null)};
 /* Kartu pengaturan versi web */
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-window.kkWebCards=()=>{const k=ls.get(KEY),m=ls.get(MK);return `<section class="card"><h2>AI untuk catat cepat (Gemini)</h2>
+window.kkWebCards=()=>{const k=ls.get(KEY),m=ls.get(MK);return `<p class="note" style="grid-column:1/-1;margin:0">Versi aplikasi ${esc(window.KK_VER||'')}</p><section class="card"><h2>AI untuk catat cepat (Gemini)</h2>
  <p class="note">Opsional. Dengan kunci Gemini gratis, tombol <b>Rapikan pakai AI</b> bisa memahami kalimat bebas seperti "beli kopi goceng pakai gopay". Tanpa kunci, tombol <b>Proses</b> tetap jalan tanpa internet.</p>
  <ol class="note" style="margin:0 0 8px 18px;padding:0"><li>Buka <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> dan masuk pakai akun Google.</li><li>Tekan <b>Create API key</b>, lalu salin kuncinya.</li><li>Tempel di bawah, tekan <b>Simpan & tes</b>.</li></ol>
  <label class="f">Kunci API Gemini<input id="gemKey" type="password" autocomplete="off" placeholder="${k?'Tersimpan (••••'+esc(k.slice(-4))+')':'AIza…'}"></label>
