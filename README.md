@@ -1,6 +1,6 @@
-# Kendali Keuangan (versi web)
+# Finora
 
-Aplikasi catatan keuangan pribadi. Bisa dipasang ke layar utama HP (Android & iPhone) dan dibuka tanpa internet.
+Finora: kelola keuangan pribadi seperti mengelola perusahaan. Bisa dipasang ke layar utama HP (Android & iPhone) dan dibuka tanpa internet.
 
 ## Data kamu aman di perangkat sendiri
 - Semua data (dompet, transaksi, budget) **hanya disimpan di HP/laptop kamu**. Tidak ada server yang menyimpan data.
