@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id">
-<head><meta name="theme-color" content="#070818"><link rel="manifest" href="manifest.webmanifest?v=2026.12.24-2"><link rel="apple-touch-icon" href="icon-180.png?v=2026.12.24-2"><link rel="icon" href="icon-192.png?v=2026.12.24-2">
+<head><meta name="theme-color" content="#070818"><link rel="manifest" href="manifest.webmanifest?v=2026.12.24-3"><link rel="apple-touch-icon" href="icon-180.png?v=2026.12.24-3"><link rel="icon" href="icon-192.png?v=2026.12.24-3">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Finora">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<style>@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(lib/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(lib/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style><script>/* kk-web 2026.12.24-2 */window.KK_VER='2026.12.24-2';
+<style>@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(lib/manrope-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:Manrope;font-style:normal;font-display:swap;font-weight:200 800;src:url(lib/manrope-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style><script>/* kk-web 2026.12.24-3 */window.KK_VER='2026.12.24-3';
 /* Finora versi web: pengganti fitur Claude (penyimpanan di perangkat, Gemini, mikrofon) */
 (()=>{
 const KEY='kk-gemini-key',MK='kk-gemini-model',LK='kendali-keuangan-v1',API='https://generativelanguage.googleapis.com/v1beta';
@@ -621,7 +621,10 @@ h1{letter-spacing:-.015em}h2{letter-spacing:-.005em;text-wrap:balance}
 .hero2 .eyebrow,.slab .k,.plan .eyebrow{color:#d9c793}
 .hbig,.slab .big,.plan .plbig{font-weight:600;letter-spacing:-.03em}
 .slab .big{font-size:clamp(32px,4.4vw,46px)}.plan .plbig{font-size:32px;line-height:1.2}
-.cts{font-size:.55em;font-weight:500;letter-spacing:0;opacity:.62}
+.hbig,.slab .big,.plan .plbig,.accv-b{container-type:inline-size;width:100%;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.hbig.neg,.accv-b.neg{color:var(--neg)}
+.plan .hrow>div:first-child{flex:1;min-width:0}
+.fitn{display:block;white-space:nowrap;font-size:min(1em,calc(100cqw / (var(--n) * .56)))}
 .plan .btn.ghost{border-color:rgb(236 200 100/.35)}
 .hstats button:hover{background:transparent}
 /* ikon */
@@ -909,7 +912,7 @@ const MONL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const fD=s=>{const d=parseD(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()};
 const r2=n=>Math.round((+n||0)*100)/100;
-const rp=n=>{if(typeof HIDE!=='undefined'&&HIDE)return 'Rp ••••••';const v=r2(n);return (v<0?'−':'')+'Rp '+Math.abs(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})};
+const rp=n=>{if(typeof HIDE!=='undefined'&&HIDE)return 'Rp ••••••';const v=r2(n);return (v<0?'−':'')+'Rp\u00a0'+Math.abs(v).toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const rpS=n=>{if(typeof HIDE!=='undefined'&&HIDE)return '•••';const a=Math.abs(n),s=n<0?'−':'';if(a>=1e9)return s+(a/1e9).toFixed(1).replace('.',',')+' M';if(a>=1e6)return s+(a/1e6).toFixed(1).replace('.',',')+' jt';if(a>=1e3)return s+Math.round(a/1e3)+' rb';return s+Math.round(a)};
 const pct=x=>isFinite(x)?(x<0?'−':'')+(Math.abs(x)*100).toFixed(1).replace('.',',')+'%':'–';
 const num=v=>{if(typeof v==='number')return isFinite(v)?r2(v):0;if(isExpr(v)){const e=evalExpr(v);return isFinite(e)?e:0}let s=String(v??'').trim().replace(/[−–]/g,'-').replace(/[^\d,.\-]/g,'');if(!s)return 0;const neg=s[0]==='-';s=s.replace(/-/g,'');
@@ -1084,7 +1087,7 @@ function bvaCard(home){const bs=Object.values(S.budgets).filter(b=>!b.closed&&bK
  ${alert}<div class="bva">${r('<b>Total</b>',TS,TL,null)}${grp.map(G=>{const a=G.L.reduce((s,x)=>s+x.s.spent,0),l=G.L.reduce((s,x)=>s+x.lim,0);return `<div class="gh${G.L.some(x=>x.k)?'':' bx'}"><span>${BGN[G.g]}</span><span>${a>l?'lewat':'sisa'} ${rpS(Math.abs(l-a))}</span></div>${G.L.map(rb).join('')}`}).join('')}</div>${hid?`<a class="bmore" data-act="btab" data-k="bulanan">Lihat semua budget (${L.length}) ›</a>`:''}
  <p class="note" style="margin-top:8px">${TS>TL?'Total aktual sudah lewat budget '+rp(TS-TL)+'.':'Sisa budget '+rp(TL-TS)+'.'}${L.some(x=>x.b.rutin)?' Garis tipis di budget rutin = posisi hari ini, buat ngecek kecepatan belanja.':''}</p></section>`}
 function accView(id){const a=S.accounts[id];if(!a)return;const B=bal(),L=recs().filter(r=>r.accountId===id||r.toAccountId===id).sort((x,y)=>y.date.localeCompare(x.date)||String(y.time||'').localeCompare(String(x.time||''))).slice(0,40);
- openM(`${mHead(a.name)}<div><small class="mut">Saldo sekarang</small><div class="accv-b ${(B[id]||0)<0?'neg':''}">${rp(B[id]||0)}</div><small class="mut">${esc(TYPES[a.type]||'')}</small></div>
+ openM(`${mHead(a.name)}<div><small class="mut">Saldo sekarang</small><div class="accv-b ${(B[id]||0)<0?'neg':''}">${rpH(B[id]||0)}</div><small class="mut">${esc(TYPES[a.type]||'')}</small></div>
  <div class="row"><button class="btn sm" data-act="accadd" data-id="${esc(id)}">+ Transaksi</button>${view==='accounts'?`<button class="btn sm ghost" data-act="accedit" data-id="${esc(id)}">Ubah dompet</button>`:''}</div>
  <div>${L.length?list(L):'<p class="mut">Belum ada transaksi di dompet ini.</p>'}</div>`,null)}
 /* ---------- emoji kategori ---------- */
@@ -1139,7 +1142,7 @@ function calcPrev(id){const i=$('#'+id),r=$('#'+id+'-res');if(!i||!r)return;r.te
 const kpi=(l,v,cl='')=>`<div class="kpi"><small>${esc(l)}</small><b class="${cl}">${rp(v)}</b></div>`;
 const ICP={"x": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m9 9 6 6M15 9l-6 6\"/>", "w": "<path d=\"M12 3.5 2.5 20h19z\"/><path d=\"M12 10v4M12 17h.01\"/>", "sort": "<path d=\"M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4\"/>", "dl": "<path d=\"M12 3v12M7 10l5 5 5-5M4 20h16\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "tr": "<path d=\"M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4\"/>", "ok": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.8 2.8L16 9.5\"/>", "flag": "<path d=\"M5 21V4M5 4h12l-2 4 2 4H5\"/>", "cal": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "up": "<path d=\"M12 20V6M6 11l6-6 6 6M5 21h14\"/>"};
 const ic=k=>`<svg class="icn" viewBox="0 0 24 24" aria-hidden="true">${ICP[k]}</svg>`;
-const rpH=v=>rp(v).replace(/,(\d\d)$/,'<span class="cts">,$1</span>');
+const rpH=v=>{const t=rp(v);return `<span class="fitn" style="--n:${t.length}">${t}</span>`};
 function row(r,extra=''){const c=C(r.categoryId),a=S.accounts[r.accountId],t=S.accounts[r.toAccountId];
  const nm=r.type==='transfer'?'Transfer':catName(r.categoryId);const cc=r.type==='transfer'?'#5f6b78':col(c?.color||root(r.categoryId)?.color);
  const sub=[r.type==='transfer'?(a?.name||'?')+' → '+(t?.name||'?'):a?.name,r.payee,r.note].filter(Boolean).map(esc).join(' · ');
